@@ -72,13 +72,14 @@
 #define L1_L_R2_C2 KC_4
 #define L1_L_R2_C3 KC_5
 #define L1_L_R2_C4 KC_6
-#define L1_L_R2_C5 S(KC_QUOT) /* * */
+#define L1_L_R2_C5 KC_0
 
 #define L1_L_R3_C1 S(KC_INTERNATIONAL_3) /* | */
 #define L1_L_R3_C2 KC_1
 #define L1_L_R3_C3 KC_2
 #define L1_L_R3_C4 KC_3
-#define L1_L_R3_C5 S(KC_5) /* % */
+#define L1_L_R3_C5 S(KC_QUOT) /* * */
+
 #define L1_L_R4_C1 S(KC_3) /* # */
 #define L1_L_R4_C2 S(KC_7) /* ' */
 #define L1_L_R4_C3 S(KC_2) /* " */

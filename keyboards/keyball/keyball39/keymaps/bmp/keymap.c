@@ -3,7 +3,31 @@
  */
 #include QMK_KEYBOARD_H
 #include "quantum.h"
+#include "os_detection.h"
+#include "modifiers.h"
 #include "keymap.h"
+
+typedef enum {
+    OS_MODE_WIN = 0,
+    OS_MODE_MAC = 1,
+} os_mode_t;
+
+static os_mode_t os_mode = OS_MODE_WIN;
+
+// 起動時にEEPROMから読み出し
+void keyboard_post_init_user(void) {
+    uint8_t v = eeconfig_read_user() & 0x01; // 1bitだけ利用
+    os_mode = (v == OS_MODE_MAC) ? OS_MODE_MAC : OS_MODE_WIN;
+}
+
+// 保存用ヘルパ
+static void set_os_mode(os_mode_t mode) {
+    os_mode = mode;
+    // user領域の下位1bitだけ使う例
+    uint8_t current = eeconfig_read_user();
+    current = (current & ~0x01) | (uint8_t)mode;
+    eeconfig_update_user(current);
+}
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -89,12 +113,6 @@ uint32_t os_detect_callback(uint32_t trigger_time, void *cb_arg) {
 }
 #endif
 
-void keyboard_post_init_user(void) {
-#if defined(OS_DETECTION_ENABLE) && defined(DEFERRED_EXEC_ENABLE)
-    defer_exec(100, os_detect_callback, NULL);
-#endif
-}
-
 /* 指定したキーのタップ判定時間（TAPPING_TERM）をキー別に上書きします。*/
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t* record) {
     switch (keycode) {
@@ -148,12 +166,10 @@ static inline void Curlybrackets_send(void);
   X(OP_DELWORD,  LCTL(KC_BSPC),     (L0_R_R1_C4, L0_R_R1_C5)) /* O+P */ \
   X(DOTSLSH_DEL, KC_DEL,            (L0_R_R3_C4, L0_R_R3_C5)) /* .+/ */ \
   X(WER_TOGG,    CW_TOGG,           (L0_L_R1_C2, L0_L_R1_C3, L0_L_R1_C4)) /* W,E,R */ \
-  X(ZERO,        KC_0,              (L1_L_R2_C2, L1_L_R2_C3)) /* 4,5 */ \
-  X(ZERO2,        KC_0,              (L1_L_R2_C3, L1_L_R2_C4)) /* 5,6 */ \
 
 #define ACTION_COMBOS(X) \
-  X(ARROWR,      ArrowR_send,         (L0_L_R1_C2, L0_L_R1_C3)) /* W+E */ \
-  X(ARROWL,      ArrowL_send,         (L0_L_R1_C3, L0_L_R1_C4)) /* E+R */ \
+  X(ARROWR,      ArrowR_send,         (L1_L_R2_C3, L1_L_R2_C4)) /* 5,6 */ \
+  X(ARROWL,      ArrowL_send,         (L1_L_R2_C2, L1_L_R2_C3)) /* 4,5 */ \
   X(PARENTHESES, Parentheses_send,    (L0_L_R2_C2, L0_L_R2_C3)) /* Alt(S)+Ctl(D) */ \
   X(CURLYBRACKETS, Curlybrackets_send,(L0_L_R2_C2, L0_L_R2_C4)) /* Alt(S)+Sft(F) */ \
   X(BRACKETS,    Brackets_send,       (L0_L_R2_C3, L0_L_R2_C4)) /* Ctl(D)+Sft(F) */
@@ -190,4 +206,27 @@ void process_combo_event(uint16_t idx, bool pressed) {
     ACTION_COMBOS(MAKE_CASE)
     default: break;
   }
+}
+
+// OS切り替え
+bool process_detected_host_os_kb(os_variant_t detected_os) {
+    // 0や未知値は無視
+    if (!detected_os) {
+        return false;
+    }
+
+    switch (detected_os) {
+        case OS_MACOS:
+        case OS_IOS:
+            set_os_mode(OS_MODE_MAC);
+            break;
+
+        // 必要なら個別に OS_WINDOWS, OS_LINUX などを書き分け
+        default:
+            set_os_mode(OS_MODE_WIN);
+            break;
+    }
+
+    // trueを返すと「このイベントを処理したよ」の意味
+    return true;
 }
