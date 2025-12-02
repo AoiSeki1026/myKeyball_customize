@@ -7,28 +7,6 @@
 #include "modifiers.h"
 #include "keymap.h"
 
-typedef enum {
-    OS_MODE_WIN = 0,
-    OS_MODE_MAC = 1,
-} os_mode_t;
-
-static os_mode_t os_mode = OS_MODE_WIN;
-
-// 起動時にEEPROMから読み出し
-void keyboard_post_init_user(void) {
-    uint8_t v = eeconfig_read_user() & 0x01; // 1bitだけ利用
-    os_mode = (v == OS_MODE_MAC) ? OS_MODE_MAC : OS_MODE_WIN;
-}
-
-// 保存用ヘルパ
-static void set_os_mode(os_mode_t mode) {
-    os_mode = mode;
-    // user領域の下位1bitだけ使う例
-    uint8_t current = eeconfig_read_user();
-    current = (current & ~0x01) | (uint8_t)mode;
-    eeconfig_update_user(current);
-}
-
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   /* Layer 0 */
@@ -206,27 +184,4 @@ void process_combo_event(uint16_t idx, bool pressed) {
     ACTION_COMBOS(MAKE_CASE)
     default: break;
   }
-}
-
-// OS切り替え
-bool process_detected_host_os_kb(os_variant_t detected_os) {
-    // 0や未知値は無視
-    if (!detected_os) {
-        return false;
-    }
-
-    switch (detected_os) {
-        case OS_MACOS:
-        case OS_IOS:
-            set_os_mode(OS_MODE_MAC);
-            break;
-
-        // 必要なら個別に OS_WINDOWS, OS_LINUX などを書き分け
-        default:
-            set_os_mode(OS_MODE_WIN);
-            break;
-    }
-
-    // trueを返すと「このイベントを処理したよ」の意味
-    return true;
 }
