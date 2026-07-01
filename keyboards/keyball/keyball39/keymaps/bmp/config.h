@@ -37,3 +37,25 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE
 #define AUTO_MOUSE_DEFAULT_LAYER 1
+
+/* ===== ★ 追加: HRM / コンボ チューニング ===== */
+/* これらは guarded define。既に上流で定義済みでも衝突しません。 */
+#ifndef TAPPING_TERM
+#  define TAPPING_TERM 200
+#endif
+/* Flow Tap (高速連打中は hold-tap を一時無効化)。keymap.c の get_flow_tap_term が参照。 */
+#ifndef FLOW_TAP_TERM
+#  define FLOW_TAP_TERM 150
+#endif
+/* コンボ判定窓 (短いほど誤爆減・難度上昇) */
+#ifndef COMBO_TERM
+#  define COMBO_TERM 35
+#endif
+
+/* ★(2) bilateral HRM: 反対の手のキーが押された時だけ hold 成立。
+ *   = moNa2 側の hold-trigger-key-positions と同じ効果。同手ロールでの修飾暴発を消す。
+ *   ※ CHORDAL_HOLD は比較的新しい QMK 機能です。お使いの BMP ファームは Flow Tap を
+ *     持つので対応している可能性が高いですが、もしビルドが CHORDAL_HOLD でエラーに
+ *     なったら、この 1 行と keymap.c 末尾の chordal_hold_layout ブロックを削除して
+ *     ください（コンボ・音声キーは独立しているので一切影響しません）。 */
+#define CHORDAL_HOLD
