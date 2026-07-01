@@ -145,9 +145,9 @@
 
 /* Right */
 #define L2_R_R1_C1 KC_BTN5
-#define L2_R_R1_C2 _______
+#define L2_R_R1_C2 KC_F13 /* ★(4) 音声: Talon sleep/wake */
 #define L2_R_R1_C3 KC_PGUP
-#define L2_R_R1_C4 _______
+#define L2_R_R1_C4 KC_F14 /* ★(4) 音声: push-to-talk 口述 (このキーを長押し) */
 #define L2_R_R1_C5 C(KC_KP_PLUS)
 
 #define L2_R_R2_C1 KC_BTN4
@@ -156,11 +156,11 @@
 #define L2_R_R2_C4 KC_BTN2
 #define L2_R_R2_C5 C(KC_KP_MINUS)
 
-#define L2_R_R3_C1 _______
-#define L2_R_R3_C2 _______
+#define L2_R_R3_C1 KC_F15 /* ★(4) 音声: Wispr Flow トグル */
+#define L2_R_R3_C2 KC_F16 /* ★(4) 音声: 直前の音声入力を取消 */
 #define L2_R_R3_C3 KC_PGDN
-#define L2_R_R3_C4 _______
-#define L2_R_R3_C5 _______
+#define L2_R_R3_C4 KC_F17 /* ★(4) 音声: AI プロンプト入力 */
+#define L2_R_R3_C5 KC_F18 /* ★(4) 音声: 予備 */
 
 #define L2_R_R4_C1 _______
 #define L2_R_R4_C2 _______

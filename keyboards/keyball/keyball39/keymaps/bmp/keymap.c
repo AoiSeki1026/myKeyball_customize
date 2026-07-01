@@ -43,6 +43,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
+/* ★(2) bilateral HRM 用の左右割り当て（CHORDAL_HOLD 有効時のみコンパイル）。
+ * LAYOUT_universal の引数順で 'L'=左手 / 'R'=右手 / '*'=どちらでも。
+ * これにより「反対の手のキーが来たら hold」が成立する。 */
+#ifdef CHORDAL_HOLD
+const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT_universal(
+  'L','L','L','L','L',          'R','R','R','R','R',
+  'L','L','L','L','L',          'R','R','R','R','R',
+  'L','L','L','L','L',          'R','R','R','R','R',
+  'L','L','L','L','L','L',  'R','R','R','R','R','R'
+);
+#endif
+
 layer_state_t layer_state_set_user(layer_state_t state) {
     // L1(=数字/矢印)でスクロールモード自動ON
     keyball_set_scroll_mode(get_highest_layer(state) == 1);
@@ -134,6 +146,15 @@ static inline void ArrowL_send(void);
 static inline void Parentheses_send(void);
 static inline void Brackets_send(void);
 static inline void Curlybrackets_send(void);
+/* ★(1) 追加: コーディング記号 (core) */
+static inline void Eq2_send(void);
+static inline void Neq_send(void);
+static inline void Geq_send(void);
+static inline void Leq_send(void);
+static inline void FatArrow_send(void);
+static inline void And2_send(void);
+static inline void Or2_send(void);
+static inline void Scope_send(void);
 
 #define SIMPLE_COMBOS(X) \
   X(TAB,         KC_TAB,            (L0_L_R1_C4, L0_L_R1_C5)) /* R+T */ \
@@ -150,7 +171,16 @@ static inline void Curlybrackets_send(void);
   X(ARROWL,      ArrowL_send,         (L1_L_R2_C2, L1_L_R2_C3)) /* 4,5 */ \
   X(PARENTHESES, Parentheses_send,    (L0_L_R2_C2, L0_L_R2_C3)) /* Alt(S)+Ctl(D) */ \
   X(CURLYBRACKETS, Curlybrackets_send,(L0_L_R2_C2, L0_L_R2_C4)) /* Alt(S)+Sft(F) */ \
-  X(BRACKETS,    Brackets_send,       (L0_L_R2_C3, L0_L_R2_C4)) /* Ctl(D)+Sft(F) */
+  X(BRACKETS,    Brackets_send,       (L0_L_R2_C3, L0_L_R2_C4)) /* Ctl(D)+Sft(F) */ \
+  /* ===== ★(1) 追加: コーディング記号 core (優先 Python>C#>C++) ===== */ \
+  X(CB_EQ2,    Eq2_send,      (L0_R_R1_C2, L0_R_R1_C3)) /* U+I -> == */ \
+  X(CB_NEQ,    Neq_send,      (L0_R_R1_C3, L0_R_R1_C4)) /* I+O -> != */ \
+  X(CB_GEQ,    Geq_send,      (L0_R_R2_C1, L0_R_R2_C2)) /* H+J -> >= */ \
+  X(CB_LEQ,    Leq_send,      (L0_R_R2_C2, L0_R_R2_C3)) /* J+K -> <= */ \
+  X(CB_FATARW, FatArrow_send, (L0_L_R3_C1, L0_L_R3_C2)) /* Z+X -> => (C# lambda) */ \
+  X(CB_AND2,   And2_send,     (L0_L_R3_C2, L0_L_R3_C3)) /* X+C -> && */ \
+  X(CB_OR2,    Or2_send,      (L0_L_R3_C3, L0_L_R3_C4)) /* C+V -> || */ \
+  X(CB_SCOPE,  Scope_send,    (L0_L_R3_C4, L0_L_R3_C5)) /* V+B -> :: (C++ scope) */
 
 /* 2) ヘルパと生成部 */
 #define EXPAND_KEYS(...) __VA_ARGS__
@@ -176,6 +206,18 @@ static inline void ArrowR_send(void) { tap_code16(S(KC_COMMA)); tap_code(KC_MINU
 static inline void Parentheses_send(void) { tap_code16(S(KC_8)); tap_code16(S(KC_9)); tap_code(KC_LEFT); }
 static inline void Brackets_send(void) { tap_code(KC_RBRC); tap_code(KC_BSLS); tap_code(KC_LEFT); }
 static inline void Curlybrackets_send(void) { tap_code16(S(KC_RBRC)); tap_code16(S(KC_BSLS)); tap_code(KC_LEFT); }
+
+/* ★(1) 追加: コーディング記号 (JIS-HID準拠 / 既存と同じ tap_code16(S(...)) 流儀)
+ *   =->S(KC_MINUS)  >->S(KC_DOT)  <->S(KC_COMMA)  !->S(KC_1)
+ *   &->S(KC_6)  |->S(KC_INTERNATIONAL_3)  :->KC_QUOT */
+static inline void Eq2_send(void)      { tap_code16(S(KC_MINUS)); tap_code16(S(KC_MINUS)); }                 /* == */
+static inline void Neq_send(void)      { tap_code16(S(KC_1));     tap_code16(S(KC_MINUS)); }                 /* != */
+static inline void Geq_send(void)      { tap_code16(S(KC_DOT));   tap_code16(S(KC_MINUS)); }                 /* >= */
+static inline void Leq_send(void)      { tap_code16(S(KC_COMMA)); tap_code16(S(KC_MINUS)); }                 /* <= */
+static inline void FatArrow_send(void) { tap_code16(S(KC_MINUS)); tap_code16(S(KC_DOT)); }                   /* => */
+static inline void And2_send(void)     { tap_code16(S(KC_6));     tap_code16(S(KC_6)); }                     /* && */
+static inline void Or2_send(void)      { tap_code16(S(KC_INTERNATIONAL_3)); tap_code16(S(KC_INTERNATIONAL_3)); } /* || */
+static inline void Scope_send(void)    { tap_code(KC_QUOT); tap_code(KC_QUOT); }                             /* :: */
 
 /* 4) ACTION ディスパッチ */
 void process_combo_event(uint16_t idx, bool pressed) {
